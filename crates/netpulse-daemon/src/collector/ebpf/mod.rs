@@ -94,7 +94,10 @@ impl EbpfCollector {
         let mut loaded = false;
         let mut attached = Vec::new();
         for (iface, ifindex) in interface_names(Path::new("/sys/class/net"))? {
-            if iface == "lo" {
+            // lo is loopback; docker*/br-*/veth*/virbr* are container/VM
+            // plumbing — container-to-internet traffic is counted once on
+            // the real egress interface. None of this is "internet".
+            if iface == "lo" || is_local_bridge(&iface) {
                 continue;
             }
             if let Err(e) = attach_interface(&mut bpf, ifindex, &iface, !loaded) {
@@ -169,7 +172,7 @@ impl EbpfCollector {
         let known: std::collections::HashSet<&String> = self.attached.iter().collect();
         let new_ifaces: Vec<(String, u32)> = current
             .into_iter()
-            .filter(|(name, _)| name != "lo" && !known.contains(name))
+            .filter(|(name, _)| name != "lo" && !is_local_bridge(name) && !known.contains(name))
             .collect();
         if new_ifaces.is_empty() {
             return;
@@ -308,6 +311,14 @@ fn chain_has_eexist(e: &(dyn std::error::Error + 'static)) -> bool {
         cur = err.source();
     }
     false
+}
+
+/// Container/VM virtual bridges — never "internet" interfaces.
+fn is_local_bridge(name: &str) -> bool {
+    name.starts_with("docker")
+        || name.starts_with("br-")
+        || name.starts_with("veth")
+        || name.starts_with("virbr")
 }
 
 fn attach_interface(

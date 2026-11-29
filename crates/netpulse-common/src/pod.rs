@@ -70,13 +70,10 @@ pub fn is_private_remote(family: u8, raddr: &[u8; 16]) -> bool {
             v4[..4].copy_from_slice(&raddr[12..16]);
             return is_private_remote(FAMILY_V4, &v4);
         }
-        // Global unicast v6 starts with 0x2 or 0x3 (2000::/3) today;
-        // everything else (loopback, unspecified, link-local fe80::/10,
-        // ULA fc00::/7, multicast ff00::/8) starts 0x0, 0xfe, 0xfc or 0xff.
-        if raddr[0] == 0x02 || raddr[0] == 0x03 {
-            return false;
-        }
-        true
+        // Global unicast v6 lives in 2000::/3 (first byte 0x20..=0x3f);
+        // everything else (loopback ::1, unspecified ::, link-local
+        // fe80::/10, ULA fc00::/7, multicast ff00::/8) is non-internet.
+        !(0x20..=0x3f).contains(&raddr[0])
     }
 }
 
