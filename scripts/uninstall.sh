@@ -17,6 +17,7 @@ rm -f /usr/share/applications/netpulse.desktop
 for size in 32x32 128x128 256x256 512x512; do
     rm -f "/usr/share/icons/hicolor/${size}/apps/netpulse.png"
 done
+
 systemctl daemon-reload
 update-desktop-database /usr/share/applications 2>/dev/null || true
 

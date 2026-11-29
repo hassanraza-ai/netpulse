@@ -27,6 +27,7 @@ change only via a new dated decision entry.
 | 20 | Language | English-only v1; strings centralized in the frontend |
 | 21 | Swarm | work executed by background agents; coordination via this wiki (2026-11-29) — SUPERSEDED same day: sequential development after crashes |
 | 22 | Hardware budget | Target: THIS 7.2 GB RAM machine and other low-end PCs. Daemon RSS budget < 25 MB; GUI webview only when window open. Build discipline: cargo jobs=2 (.cargo/config.toml), no parallel heavy builds, minimal deps (2026-11-29, after gnome-shell SIGSEGV crashes from build-time memory exhaustion) |
+| 23 | GUI layer redesign | Tauri 2 + Svelte + WebKitGTK REPLACED by egui/eframe 0.37 (glow, std threads, no tokio in GUI, getnameinfo DNS). Reasons: webkit build/runtime weight on this machine + repeated desktop crashes made the Tauri build chain impractical; egui = no system GUI libs, daemon measured 11.6 MB RSS. Tauri frontend recoverable from git history (commits 3870fe1, c141a9c). (2026-11-29) |
 
 ## Ownership decisions (agent waves, 2026-11-29)
 - Wave 1: eBPF collector agent (crates/netpulse-ebpf, daemon collector/ebpf.rs, scripts/),

@@ -3,7 +3,7 @@ resolver = "2"
 members = [
     "crates/netpulse-common",
     "crates/netpulse-daemon",
-    "gui/src-tauri",
+    "crates/netpulse-gui",
 ]
 # The eBPF object crate targets bpfel-unknown-none and must be built with the
 # nightly toolchain (scripts/build-ebpf.sh); it cannot join the stable workspace.

@@ -1,0 +1,15 @@
+[package]
+name = "netpulse-gui"
+description = "NetPulse GUI (egui): unprivileged client of the daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+netpulse-common = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+eframe = { version = "0.37", default-features = false, features = ["glow", "wayland", "x11"] }
+egui_plot = "0.38"
+libc = "0.2"

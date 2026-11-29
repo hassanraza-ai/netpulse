@@ -14,8 +14,8 @@ fi
 
 exec systemd-run --user \
     --scope \
-    -p "MemoryMax=${MAX_MB}K" \
-    -p "MemorySwapMax=1536K" \
+    -p "MemoryMax=${MAX_MB}M" \
+    -p "MemorySwapMax=1536M" \
     -p "CPUQuota=90%" \
     --unit "netpulse-build-$$" \
     "$@"

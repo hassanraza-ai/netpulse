@@ -26,14 +26,14 @@ install -Dm644 "$REPO_ROOT/packaging/netpulse-daemon.service" /etc/systemd/syste
 install -Dm644 "$REPO_ROOT/packaging/tmpfiles.conf" /etc/tmpfiles.d/netpulse.conf
 systemd-tmpfiles --create
 
-echo "==> installing desktop entry + icons"
+echo "==> installing desktop entry"
 install -Dm644 "$REPO_ROOT/packaging/netpulse.desktop" /usr/share/applications/netpulse.desktop
-for size in 32 128 256 512; do
-    src="$REPO_ROOT/gui/src-tauri/icons/${size}x${size}.png"
-    [[ $size == 256 ]] && src="$REPO_ROOT/gui/src-tauri/icons/128x128@2x.png"
-    [[ $size == 512 ]] && src="$REPO_ROOT/gui/src-tauri/icons/icon.png"
-    [[ -f "$src" ]] && install -Dm644 "$src" "/usr/share/icons/hicolor/${size}x${size}/apps/netpulse.png"
-done
+if [[ -f "$REPO_ROOT/packaging/icon.png" ]]; then
+    install -Dm644 "$REPO_ROOT/packaging/icon.png" /usr/share/icons/hicolor/512x512/apps/netpulse.png
+    install -Dm644 "$REPO_ROOT/packaging/icon.png" /usr/share/icons/hicolor/256x256/apps/netpulse.png
+    install -Dm644 "$REPO_ROOT/packaging/icon.png" /usr/share/icons/hicolor/128x128/apps/netpulse.png
+    install -Dm644 "$REPO_ROOT/packaging/icon.png" /usr/share/icons/hicolor/32x32/apps/netpulse.png
+fi
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
 echo "==> enabling netpulse-daemon"
