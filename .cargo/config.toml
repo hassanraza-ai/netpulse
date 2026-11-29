@@ -8,3 +8,9 @@ jobs = 2
 [profile.dev]
 debug = 0
 strip = "debuginfo"
+
+[net]
+# Data-capped machine: builds must never touch the internet. All deps are
+# vendored in ~/.cargo/registry; a missing crate fails the build loudly
+# instead of silently downloading.
+offline = true
