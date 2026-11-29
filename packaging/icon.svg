@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0e14"/>
+      <stop offset="1" stop-color="#141b2e"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.65">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- rounded square plate -->
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#glow)"/>
+  <rect x="44" y="44" width="936" height="936" rx="212" fill="none"
+        stroke="#22d3ee" stroke-opacity="0.25" stroke-width="8"/>
+
+  <!-- network globe: meridians + parallels -->
+  <g stroke="#8b93a7" stroke-opacity="0.55" stroke-width="14" fill="none">
+    <circle cx="512" cy="452" r="270"/>
+    <ellipse cx="512" cy="452" rx="270" ry="104"/>
+    <ellipse cx="512" cy="452" rx="104" ry="270"/>
+    <line x1="242" y1="452" x2="782" y2="452"/>
+    <path d="M 283 326 A 400 400 0 0 1 741 326"/>
+    <path d="M 283 578 A 400 400 0 0 0 741 578"/>
+  </g>
+
+  <!-- hotspot nodes -->
+  <g fill="#22d3ee">
+    <circle cx="512" cy="182" r="34"/>
+    <circle cx="782" cy="452" r="34"/>
+    <circle cx="512" cy="722" r="34"/>
+    <circle cx="242" cy="452" r="34"/>
+  </g>
+  <g fill="#a78bfa">
+    <circle cx="666" cy="285" r="24"/>
+    <circle cx="358" cy="285" r="24"/>
+    <circle cx="666" cy="619" r="24"/>
+    <circle cx="358" cy="619" r="24"/>
+  </g>
+
+  <!-- pulse trace across the globe -->
+  <path d="M 150 452
+           L 330 452
+           L 386 300
+           L 470 620
+           L 545 452
+           L 640 452
+           L 686 372
+           L 745 520
+           L 810 452
+           L 874 452"
+        fill="none" stroke="url(#pulse)" stroke-width="42"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

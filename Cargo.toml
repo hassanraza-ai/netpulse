@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/netpulse-common",
+    "crates/netpulse-daemon",
+    "gui/src-tauri",
+]
+# The eBPF object crate targets bpfel-unknown-none and must be built with the
+# nightly toolchain (scripts/build-ebpf.sh); it cannot join the stable workspace.
+exclude = ["crates/netpulse-ebpf"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["NetPulse contributors"]
+
+[workspace.dependencies]
+netpulse-common = { path = "crates/netpulse-common" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "time", "signal", "sync", "io-util"] }
+
+[profile.release]
+lto = "thin"
+strip = true

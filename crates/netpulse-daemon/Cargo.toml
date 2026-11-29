@@ -1,0 +1,23 @@
+[package]
+name = "netpulse-daemon"
+description = "NetPulse privileged collector daemon: eBPF sampling, rollups, UDS API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+netpulse-common = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+aya = "0.16"
+libc = "0.2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+
+[dev-dependencies]
+# (none yet)

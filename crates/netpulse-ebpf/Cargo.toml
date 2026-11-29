@@ -1,0 +1,19 @@
+[package]
+name = "netpulse-ebpf"
+description = "NetPulse eBPF programs: tc classifiers counting bytes per flow"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Built separately from the workspace with the nightly toolchain:
+#   scripts/build-ebpf.sh
+# Object output: target/bpfel-unknown-none/release/netpulse-ebpf
+
+[dependencies]
+aya-ebpf = "0.3"
+netpulse-common = { path = "../netpulse-common", default-features = false }
+
+[[bin]]
+name = "netpulse-ebpf"
+path = "src/main.rs"
