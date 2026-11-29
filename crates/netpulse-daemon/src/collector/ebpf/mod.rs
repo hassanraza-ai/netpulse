@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use aya::maps::{HashMap as AyaHashMap, MapData};
-use aya::programs::tc::{self, SchedClassifier, TcAttachType, TcError};
+use aya::programs::tc::{self, SchedClassifier, TcAttachType};
 use aya::Ebpf;
 use netpulse_common::pod::{FlowKey, DIRECTION_INGRESS};
 
@@ -99,7 +99,8 @@ impl EbpfCollector {
             }
             if let Err(e) = attach_interface(&mut bpf, ifindex, &iface, !loaded) {
                 // One bad interface must not kill collection on the rest.
-                tracing::warn!(iface = %iface, error = %e, "attach failed on interface");
+                // {e:#} prints the full anyhow cause chain — no swallowing.
+                tracing::warn!(iface = %iface, error = format!("{e:#}"), "attach failed on interface");
                 continue;
             }
             loaded = true;
@@ -294,6 +295,21 @@ impl Collector for EbpfCollector {
     }
 }
 
+/// Does any error in the source chain carry EEXIST?
+fn chain_has_eexist(e: &(dyn std::error::Error + 'static)) -> bool {
+    let mut cur: Option<&(dyn std::error::Error + 'static)> = Some(e);
+    while let Some(err) = cur {
+        if err
+            .downcast_ref::<std::io::Error>()
+            .is_some_and(|io| io.raw_os_error() == Some(libc::EEXIST))
+        {
+            return true;
+        }
+        cur = err.source();
+    }
+    false
+}
+
 fn attach_interface(
     bpf: &mut Ebpf,
     ifindex: u32,
@@ -301,10 +317,11 @@ fn attach_interface(
     load_once: bool,
 ) -> Result<()> {
     // clsact qdiscs persist on interfaces across daemon restarts — EEXIST
-    // from a previous run is the happy path, not an error.
+    // from a previous run is the happy path, not an error. aya wraps the
+    // errno in a netlink error variant, so walk the whole source chain
+    // instead of matching one variant shape.
     if let Err(e) = tc::qdisc_add_clsact(ifindex) {
-        let is_eexist = matches!(&e, TcError::IoError(io) if io.raw_os_error() == Some(libc::EEXIST));
-        if !is_eexist {
+        if !chain_has_eexist(&e) {
             return Err(e).with_context(|| format!("clsact qdisc on {iface}"));
         }
     }
