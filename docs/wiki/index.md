@@ -19,3 +19,4 @@ commit-referenced where possible.
 
 ## Record
 - [progress.md](progress.md) — dated milestones log
+- [handoff.md](handoff.md) — **ACTIVE HANDOFF: read first** — open no-data bug, exact next steps, user constraints

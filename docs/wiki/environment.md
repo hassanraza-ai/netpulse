@@ -20,6 +20,16 @@ Machine facts (verified 2026-11-29 by fact-finding agents):
 | sqlite dev | Not needed (rusqlite `bundled`) |
 | libpcap | Not needed (aya approach) |
 
+## Late-breaking (2026-11-29 evening)
+
+- **polkit/pkexec dialogs unreliable**: user entered passwords with nothing
+  happening (likely collateral of the desktop crashes). Always ask the user
+  to run sudo commands in their own terminal instead.
+- **Disk**: /media/mrgeek/Games at ~95% (48G shared); NetPulse target/ ~2.5 GB.
+  Clean target/debug if "No space left on device" appears.
+- **cargo offline=true** is set — builds never download; new deps need
+  explicit user consent (they are data-capped).
+
 ## Constraints
 
 - **Disk is tight**: `/` had 9.8 GB free at session start, 8.3 GB after toolchains+npm.

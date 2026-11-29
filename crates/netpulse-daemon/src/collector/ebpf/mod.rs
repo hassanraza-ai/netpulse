@@ -226,12 +226,16 @@ impl Collector for EbpfCollector {
         // Snapshot the current counters, compute deltas.
         let keys: Vec<MapKey> = self.flows.keys().filter_map(|k| k.ok()).collect();
         let mut stale: Vec<FlowKey> = Vec::new();
+        let mut live_bytes: u64 = 0;
+        let mut live_flows: u64 = 0;
         for mk in keys {
+            live_flows += 1;
             let key = mk.0;
             let curr = self
                 .flows
                 .get(&mk, 0)
                 .map_err(|e| io::Error::other(format!("map get: {e}")))?;
+            live_bytes += curr;
             let prev = self.prev.insert(key, curr).unwrap_or(0);
             let delta = curr.saturating_sub(prev);
             if delta == 0 {
@@ -263,6 +267,12 @@ impl Collector for EbpfCollector {
             total.tx += tx_delta;
             total.last_active = now;
         }
+
+        tracing::debug!(
+            flows = live_flows,
+            bytes_total = live_bytes,
+            "ebpf sample read"
+        );
 
         // Drop stale flows from the kernel map and our mirrors.
         for key in stale {
