@@ -238,7 +238,7 @@ impl eframe::App for NetPulseApp {
         egui::Panel::top("topbar").show(ui, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new("⬢ NetPulse").strong().size(16.0));
+                ui.label(egui::RichText::new("NetPulse").strong().size(16.0));
                 let live = if self.connected { "LIVE" } else { "OFFLINE" };
                 ui.colored_label(
                     if self.connected { OK } else { DANGER },
@@ -246,16 +246,16 @@ impl eframe::App for NetPulseApp {
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if let Some(s) = &self.snapshot {
-                        ui.colored_label(RX, format!("▼ {}", self.fmt_speed(s.rx_bps_total)));
-                        ui.colored_label(TX, format!("▲ {}", self.fmt_speed(s.tx_bps_total)));
+                        ui.colored_label(RX, format!("↓ {}", self.fmt_speed(s.rx_bps_total)));
+                        ui.colored_label(TX, format!("↑ {}", self.fmt_speed(s.tx_bps_total)));
                     } else {
                         ui.weak("— / —");
                     }
-                    let pause_label = if self.paused { "▶ resume" } else { "⏸ pause" };
+                    let pause_label = if self.paused { "resume" } else { "pause" };
                     if ui.button(pause_label).clicked() {
                         self.cmd(Command::SetPaused(!self.paused));
                     }
-                    if ui.button(if self.theme_dark { "☀" } else { "☾" }).clicked() {
+                    if ui.button(if self.theme_dark { "light" } else { "dark" }).clicked() {
                         self.theme_dark = !self.theme_dark;
                         set_theme(ui.ctx(), self.theme_dark);
                     }
@@ -324,10 +324,10 @@ impl NetPulseApp {
         ui.horizontal(|ui| {
             stat_card(ui, "▼ Download", &rx.map(|v| self.fmt_speed(v)).unwrap_or_else(|| "—".into()), RX);
             stat_card(ui, "▲ Upload", &tx.map(|v| self.fmt_speed(v)).unwrap_or_else(|| "—".into()), TX);
-            stat_card(ui, "◈ Peak (2 min)", &self.fmt_speed(peak), ACCENT);
+            stat_card(ui, "Peak (2 min)", &self.fmt_speed(peak), ACCENT);
             stat_card(
                 ui,
-                "▣ This month",
+                "This month",
                 &self
                     .history
                     .as_ref()
@@ -374,7 +374,7 @@ impl NetPulseApp {
                 ui.strong("Processes");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.weak(format!(
-                        "{} active · ⋮ = actions",
+                        "{} active — use the menu button for actions",
                         self.snapshot.as_ref().map(|s| s.processes.len()).unwrap_or(0)
                     ));
                 });
@@ -409,13 +409,13 @@ impl NetPulseApp {
                                 ui.weak(format!("#{}", p.pid));
                             },
                         );
-                        ui.colored_label(RX, format!("▼ {}", self.fmt_speed(p.rx_bps)));
-                        ui.colored_label(TX, format!("▲ {}", self.fmt_speed(p.tx_bps)));
+                        ui.colored_label(RX, format!("↓ {}", self.fmt_speed(p.rx_bps)));
+                        ui.colored_label(TX, format!("↑ {}", self.fmt_speed(p.tx_bps)));
                         ui.weak(format!(
-                            "Σ {}",
+                            "total {}",
                             format_bytes(p.rx_bytes_total + p.tx_bytes_total)
                         ));
-                        if ui.small_button("⋮").clicked() {
+                        if ui.small_button("actions").clicked() {
                             // toggle menu via confirm-free dropdown: direct actions
                             self.confirm = Some(Confirm::Kill {
                                 pid: p.pid,
@@ -680,8 +680,8 @@ impl NetPulseApp {
                                         if self.picked_pid == Some(r.pid) { None } else { Some(r.pid) };
                                 }
                                 ui.strong(&r.name);
-                                ui.colored_label(RX, format!("▼ {}", format_bytes(r.rx)));
-                                ui.colored_label(TX, format!("▲ {}", format_bytes(r.tx)));
+                                ui.colored_label(RX, format!("↓ {}", format_bytes(r.rx)));
+                                ui.colored_label(TX, format!("↑ {}", format_bytes(r.tx)));
                                 ui.end_row();
                             }
                             if d.per_process.is_empty() {

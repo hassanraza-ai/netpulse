@@ -184,6 +184,12 @@ fn count_l4(
         key.rport = sport;
     }
 
+    // Internet-only accounting (decision #24): flows whose peer is
+    // loopback/LAN/multicast are not usage.
+    if netpulse_common::pod::is_private_remote(family, &key.raddr) {
+        return Ok(());
+    }
+
     bump_map(bytes, key);
     Ok(())
 }
