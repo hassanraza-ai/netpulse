@@ -12,3 +12,4 @@ History only. One dated line per landed milestone; newest last.
   svelte-check 0 errors, vite build clean. App icon SVG + full tauri icon set.
 - 2026-11-29 — Swarm mode started (chief-of-staff). Wave 1 launched: eBPF collector
   agent, persistence agent, packaging agent.
+- 2026-11-29 — Desktop crashed repeatedly during heavy builds (7.2 GB RAM). Decision #22: low-end RAM budget + build discipline. Repo published: github.com/hassanraza-ai/netpulse (public). Commit 425e0d3 pushed.

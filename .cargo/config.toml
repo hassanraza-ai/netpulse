@@ -1,0 +1,4 @@
+[build]
+# 7.2 GB RAM machine: parallel rustc/linker spikes contributed to
+# desktop crashes (gnome-shell SIGSEGV under memory exhaustion).
+jobs = 2

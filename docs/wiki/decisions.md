@@ -25,7 +25,8 @@ change only via a new dated decision entry.
 | 18 | First run | guided setup screen; "daemon not connected" state with auto-retry (2 s) |
 | 19 | Icon | original SVG (pulse over network globe, cyan→violet) — `packaging/icon.svg` |
 | 20 | Language | English-only v1; strings centralized in the frontend |
-| 21 | Swarm | work executed by background agents; coordination via this wiki (2026-11-29) |
+| 21 | Swarm | work executed by background agents; coordination via this wiki (2026-11-29) — SUPERSEDED same day: sequential development after crashes |
+| 22 | Hardware budget | Target: THIS 7.2 GB RAM machine and other low-end PCs. Daemon RSS budget < 25 MB; GUI webview only when window open. Build discipline: cargo jobs=2 (.cargo/config.toml), no parallel heavy builds, minimal deps (2026-11-29, after gnome-shell SIGSEGV crashes from build-time memory exhaustion) |
 
 ## Ownership decisions (agent waves, 2026-11-29)
 - Wave 1: eBPF collector agent (crates/netpulse-ebpf, daemon collector/ebpf.rs, scripts/),
