@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "NetPulse main window defaults",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "autostart:default"]
 }

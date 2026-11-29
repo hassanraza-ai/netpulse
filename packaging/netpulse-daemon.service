@@ -1,0 +1,34 @@
+[Unit]
+Description=NetPulse network monitor daemon
+Documentation=https://github.com/hassanraza-ai/netpulse
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netpulse
+Group=netpulse
+ExecStart=/usr/bin/netpulse-daemon --socket /run/netpulse/daemon.sock --db /var/lib/netpulse/usage.db
+Restart=on-failure
+RestartSec=3
+
+# eBPF attach (tc classifiers) needs exactly these caps — not full root.
+AmbientCapabilities=CAP_BPF CAP_PERFMON CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_NET_ADMIN
+NoNewPrivileges=true
+
+# Hardening: read-only filesystem except the usage database.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/netpulse
+ProtectHome=read-only
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryDenyWriteExecute=true
+
+# Low-end RAM budget (decision #22): the daemon is tiny; keep it that way.
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

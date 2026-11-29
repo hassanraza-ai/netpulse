@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NetPulse
+GenericName=Network Monitor
+Comment=See which processes use the internet — live speeds, history, alerts
+Exec=netpulse-gui
+Icon=netpulse
+Categories=Network;Utility;Monitor;
+StartupNotify=true
+Terminal=false

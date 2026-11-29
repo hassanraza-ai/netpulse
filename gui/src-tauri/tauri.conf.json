@@ -31,6 +31,13 @@
     "category": "Utility",
     "shortDescription": "Per-process internet monitor",
     "longDescription": "See which processes use the internet, how much, and take control.",
+    "deb": {
+      "files": {
+        "/usr/bin/netpulse-daemon": "../../target/release/netpulse-daemon",
+        "/etc/systemd/system/netpulse-daemon.service": "../../packaging/netpulse-daemon.service",
+        "/etc/tmpfiles.d/netpulse.conf": "../../packaging/tmpfiles.conf"
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

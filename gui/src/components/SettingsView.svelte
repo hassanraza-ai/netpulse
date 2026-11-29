@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { netstate, applyTheme } from "../lib/store.svelte";
+  import { isEnabled, enable, disable } from "@tauri-apps/plugin-autostart";
   import {
     getSettings,
     setMonthlyQuota,
@@ -56,6 +58,22 @@
     if (Number.isNaN(days)) return flash("invalid retention");
     await setRetention(days);
     flash(`retention: ${days} days`);
+  }
+
+  // Autostart: GUI opens hidden at login (daemon is a system service).
+  let auto = $state(false);
+  onMount(async () => {
+    try {
+      auto = await isEnabled();
+    } catch {
+      auto = false;
+    }
+  });
+  async function toggleAutostart() {
+    if (auto) await disable();
+    else await enable();
+    auto = !auto;
+    flash(auto ? "autostart enabled" : "autostart disabled");
   }
 
   // Load current settings on mount and whenever the daemon refreshes them.
@@ -138,6 +156,10 @@
     <div class="row">
       <span class="dim">Desktop notifications</span>
       <button onclick={requestNotificationPermission}>enable</button>
+    </div>
+    <div class="row">
+      <span class="dim">Start at login (hidden to tray)</span>
+      <button onclick={toggleAutostart}>{auto ? "on" : "off"}</button>
     </div>
   </div>
 </div>
