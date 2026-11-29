@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use aya::maps::{HashMap as AyaHashMap, MapData};
-use aya::programs::tc::{self, SchedClassifier, TcAttachType};
+use aya::programs::tc::{self, SchedClassifier, TcAttachType, TcError};
 use aya::Ebpf;
 use netpulse_common::pod::{FlowKey, DIRECTION_INGRESS};
 
@@ -89,16 +89,20 @@ impl EbpfCollector {
         let mut bpf = Ebpf::load_file(object_path)
             .with_context(|| format!("loading eBPF object {}", object_path.display()))?;
 
+        // A tc program is loaded ONCE; every interface attaches to the same
+        // loaded program. Loading per-interface fails with AlreadyLoaded.
+        let mut loaded = false;
         let mut attached = Vec::new();
         for (iface, ifindex) in interface_names(Path::new("/sys/class/net"))? {
             if iface == "lo" {
                 continue;
             }
-            if let Err(e) = attach_interface(&mut bpf, ifindex, &iface) {
+            if let Err(e) = attach_interface(&mut bpf, ifindex, &iface, !loaded) {
                 // One bad interface must not kill collection on the rest.
                 tracing::warn!(iface = %iface, error = %e, "attach failed on interface");
                 continue;
             }
+            loaded = true;
             attached.push(iface);
         }
         if attached.is_empty() {
@@ -176,8 +180,8 @@ impl EbpfCollector {
                 return;
             }
         };
-        for (iface, ifindex) in new_ifaces {
-            if let Err(e) = attach_interface(&mut bpf, ifindex, &iface) {
+        for (i, (iface, ifindex)) in new_ifaces.iter().enumerate() {
+            if let Err(e) = attach_interface(&mut bpf, *ifindex, iface, i == 0) {
                 tracing::warn!(iface = %iface, error = %e, "late attach failed");
             } else {
                 self.attached.push(iface.clone());
@@ -290,14 +294,28 @@ impl Collector for EbpfCollector {
     }
 }
 
-fn attach_interface(bpf: &mut Ebpf, ifindex: u32, iface: &str) -> Result<()> {
-    tc::qdisc_add_clsact(ifindex).with_context(|| format!("clsact qdisc on {iface}"))?;
+fn attach_interface(
+    bpf: &mut Ebpf,
+    ifindex: u32,
+    iface: &str,
+    load_once: bool,
+) -> Result<()> {
+    // clsact qdiscs persist on interfaces across daemon restarts — EEXIST
+    // from a previous run is the happy path, not an error.
+    if let Err(e) = tc::qdisc_add_clsact(ifindex) {
+        let is_eexist = matches!(&e, TcError::IoError(io) if io.raw_os_error() == Some(libc::EEXIST));
+        if !is_eexist {
+            return Err(e).with_context(|| format!("clsact qdisc on {iface}"));
+        }
+    }
     for (name, attach_type) in PROGRAMS {
         let program = bpf
             .program_mut(name)
             .with_context(|| format!("program {name} missing"))?;
         let tc_prog: &mut SchedClassifier = program.try_into()?;
-        tc_prog.load()?;
+        if load_once {
+            tc_prog.load()?;
+        }
         tc_prog.attach(ifindex, attach_type)?;
     }
     Ok(())
