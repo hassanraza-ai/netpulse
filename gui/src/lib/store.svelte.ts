@@ -28,6 +28,53 @@ export interface Snapshot {
   interfaces: IfRate[];
 }
 
+export interface ConnectionInfo {
+  pid: number;
+  name: string;
+  proto: "tcp" | "udp";
+  family: "ipv4" | "ipv6";
+  laddr: string;
+  lport: number;
+  raddr: string;
+  rport: number;
+  state: string;
+  inode: number;
+}
+
+export interface HistoryPoint {
+  ts_ms: number;
+  rx: number;
+  tx: number;
+}
+
+export interface ProcessHistoryPoint {
+  ts_ms: number;
+  pid: number;
+  name: string;
+  rx: number;
+  tx: number;
+}
+
+export interface HistoryData {
+  query: { since_ts_ms: number; until_ts_ms: number; granularity: string };
+  series: HistoryPoint[];
+  per_process: ProcessHistoryPoint[];
+}
+
+export interface AlertSettings {
+  monthly_quota_gb: number | null;
+  app_caps: [string, number][];
+  spike_speed_mbps: number | null;
+  spike_window_mb: number | null;
+  retention_days: number;
+}
+
+export interface Alert {
+  id: number;
+  kind: { type: string; percent?: number; pid?: number; name?: string };
+  message: string;
+}
+
 export type Tab = "dashboard" | "connections" | "history" | "settings";
 
 export const netstate = $state({
@@ -37,6 +84,10 @@ export const netstate = $state({
   unitsBits: false,
   theme: (localStorage.getItem("np-theme") ?? "dark") as "dark" | "light",
   tab: "dashboard" as Tab,
+  connections: [] as ConnectionInfo[],
+  settings: null as AlertSettings | null,
+  alerts: [] as Alert[],
+  history: null as HistoryData | null,
 });
 
 /// Ring buffer for the live chart: last 120 seconds of totals.

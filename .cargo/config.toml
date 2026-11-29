@@ -1,4 +1,14 @@
 [build]
-# 7.2 GB RAM machine: parallel rustc/linker spikes contributed to
-# desktop crashes (gnome-shell SIGSEGV under memory exhaustion).
+# 7.2 GB RAM machine (decision #22): parallel rustc/linker spikes caused
+# desktop crashes. jobs=2 + no debuginfo + lld keeps each rustc/link step
+# small. Heavy builds additionally run under a systemd MemoryMax scope via
+# scripts/ram-safe.sh — a hard ceiling that fails the BUILD, not the desktop.
 jobs = 2
+
+[profile.dev]
+debug = 0
+strip = "debuginfo"
+
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]

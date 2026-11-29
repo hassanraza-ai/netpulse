@@ -4,7 +4,9 @@
   import { netstate, applyTheme } from "./lib/store.svelte";
   import { formatSpeed } from "./lib/format";
   import Dashboard from "./components/Dashboard.svelte";
-  import Placeholder from "./components/Placeholder.svelte";
+  import ConnectionsView from "./components/ConnectionsView.svelte";
+  import HistoryView from "./components/HistoryView.svelte";
+  import SettingsView from "./components/SettingsView.svelte";
 
   onMount(() => initIpc());
 
@@ -66,11 +68,11 @@
     {#if netstate.tab === "dashboard"}
       <Dashboard />
     {:else if netstate.tab === "connections"}
-      <Placeholder label="Connections view" phase={3} />
+      <ConnectionsView />
     {:else if netstate.tab === "history"}
-      <Placeholder label="History & graphs" phase={2} />
+      <HistoryView />
     {:else}
-      <Placeholder label="Settings" phase={4} />
+      <SettingsView />
     {/if}
   </main>
 </div>

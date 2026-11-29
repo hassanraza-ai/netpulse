@@ -26,6 +26,81 @@ struct DaemonLink {
     writer: Arc<Mutex<Option<OwnedWriteHalf>>>,
 }
 
+/// On-demand reverse DNS for the Connections view. Runs on a blocking
+/// thread (glibc resolver is blocking); returns None on failure. The
+/// frontend caches results — this is never called per-frame.
+#[tauri::command]
+async fn resolve_host(ip: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Ok(addr) = ip.parse::<std::net::IpAddr>() else {
+            return Ok(None);
+        };
+        Ok(reverse_lookup(addr))
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// getnameinfo-based reverse lookup. None when the resolver has no name
+/// (private/literal addresses) or on any error — the GUI shows the IP.
+fn reverse_lookup(addr: std::net::IpAddr) -> Option<String> {
+    use std::net::IpAddr;
+
+    let (sa, sa_len) = match addr {
+        IpAddr::V4(v4) => {
+            let mut s = libc::sockaddr_in {
+                sin_family: libc::AF_INET as u16,
+                sin_port: 0,
+                sin_addr: libc::in_addr {
+                    s_addr: u32::from_ne_bytes(v4.octets()),
+                },
+                ..unsafe { std::mem::zeroed() }
+            };
+            (
+                (&mut s as *mut libc::sockaddr_in).cast::<libc::sockaddr>(),
+                std::mem::size_of::<libc::sockaddr_in>() as libc::socklen_t,
+            )
+        }
+        IpAddr::V6(v6) => {
+            let mut s = libc::sockaddr_in6 {
+                sin6_family: libc::AF_INET6 as u16,
+                sin6_port: 0,
+                sin6_addr: libc::in6_addr {
+                    s6_addr: v6.octets(),
+                },
+                ..unsafe { std::mem::zeroed() }
+            };
+            (
+                (&mut s as *mut libc::sockaddr_in6).cast::<libc::sockaddr>(),
+                std::mem::size_of::<libc::sockaddr_in6>() as libc::socklen_t,
+            )
+        }
+    };
+
+    let mut host = [0u8; 256];
+    let ret = unsafe {
+        libc::getnameinfo(
+            sa,
+            sa_len,
+            host.as_mut_ptr().cast(),
+            host.len() as u32,
+            std::ptr::null_mut(),
+            0,
+            libc::NI_NAMEREQD,
+        )
+    };
+    if ret != 0 {
+        return None;
+    }
+    let end = host.iter().position(|&b| b == 0).unwrap_or(host.len());
+    let name = String::from_utf8_lossy(&host[..end]).into_owned();
+    if name.is_empty() {
+        None
+    } else {
+        Some(name)
+    }
+}
+
 /// Webview → daemon command. The reply arrives as a normal `netpulse-event`
 /// (`Event::Reply`) since replies and broadcasts share the one socket.
 #[tauri::command]
@@ -130,7 +205,7 @@ fn main() {
             tauri::async_runtime::spawn(link_loop(app.handle().clone(), for_state()));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![daemon_command])
+        .invoke_handler(tauri::generate_handler![daemon_command, resolve_host])
         .run(tauri::generate_context!())
         .expect("error while running NetPulse GUI");
 }
