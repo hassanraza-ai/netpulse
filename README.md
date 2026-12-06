@@ -16,22 +16,15 @@ NetPulse is a local monitor for a Linux system you administer. It measures traff
 
 ## Try the demo without sudo
 
-The synthetic collector works without eBPF privileges. You still need Rust and a Linux graphical session to launch the desktop window. Use the **same** socket path in both terminals:
+The synthetic collector works without eBPF privileges. This runs as your normal user in a Linux graphical session and uses a temporary socket and database. On a fresh clone, allow Cargo to fetch locked dependencies once:
 
 ```sh
-# Terminal 1: use a private temporary directory and a demo-only database.
-demo_dir="$(mktemp -d)"
-printf 'Demo socket: %s\n' "$demo_dir/daemon.sock"
-cargo run -p netpulse-daemon -- --mock \
-  --socket "$demo_dir/daemon.sock" --db "$demo_dir/usage.db"
+git clone https://github.com/hassanraza-ai/netpulse.git
+cd netpulse
+CARGO_NET_OFFLINE=false bash scripts/demo.sh
 ```
 
-```sh
-# Terminal 2: replace the example path with the one Terminal 1 printed.
-cargo run -p netpulse-gui -- --socket=/tmp/REPLACE_ME/daemon.sock
-```
-
-Close the GUI, then press `Ctrl+C` in the first terminal to stop the demo collector.
+The project defaults to offline Cargo builds. Once your cache is populated, run `bash scripts/demo.sh` to stay offline. Close the GUI to stop the mock collector and remove its temporary database. This demo never starts the installed system service.
 
 ## Install on Linux
 
@@ -46,12 +39,12 @@ sudo apt install build-essential llvm-21-dev clang
 rustup toolchain install nightly --component rust-src,llvm-tools-preview
 PATH="/usr/lib/llvm-21/bin:$PATH" cargo +nightly install bpf-linker
 
-./scripts/build-ebpf.sh
-./scripts/ram-safe.sh cargo build --release
+CARGO_NET_OFFLINE=false ./scripts/build-ebpf.sh
+CARGO_NET_OFFLINE=false ./scripts/ram-safe.sh cargo build --release
 sudo ./scripts/install.sh
 ```
 
-The installer creates and enables the collector service. Start **NetPulse** from the desktop menu, or run `netpulse-gui`. Closing the desktop window does not stop collection. If eBPF fails to initialize, the daemon logs that it fell back to synthetic data; check the service journal before relying on the readings. To inspect or stop the collector, use:
+Those environment overrides allow dependency downloads during the first build; omit them once both toolchains' caches are populated. The installer creates and enables the collector service. Start **NetPulse** from the desktop menu, or run `netpulse-gui`. Closing the desktop window does not stop collection. If eBPF fails to initialize, the daemon logs that it fell back to synthetic data; check the service journal before relying on the readings. To inspect or stop the collector, use:
 
 ```sh
 systemctl status netpulse-daemon
