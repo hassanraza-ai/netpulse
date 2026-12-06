@@ -1,18 +1,19 @@
-//! NetPulse GUI entry point (egui). Socket path: --socket / $NETPULSE_SOCKET
+//! NetPulse GUI entry point (egui). Socket path: --socket PATH / $NETPULSE_SOCKET
 //! / /run/netpulse/daemon.sock.
 
 mod app;
 mod client;
-
-use std::path::PathBuf;
+mod config;
 
 fn main() -> eframe::Result {
-    let socket_path = std::env::args()
-        .nth(1)
-        .filter(|a| a.starts_with("--socket="))
-        .map(|a| a.trim_start_matches("--socket=").to_string())
-        .or_else(|| std::env::var("NETPULSE_SOCKET").ok())
-        .unwrap_or_else(|| "/run/netpulse/daemon.sock".to_string());
+    let socket_path =
+        match config::socket_path(std::env::args_os().skip(1), std::env::var_os("NETPULSE_SOCKET")) {
+            Ok(path) => path,
+            Err(error) => {
+                eprintln!("NetPulse: {error}");
+                std::process::exit(2);
+            }
+        };
 
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
@@ -26,9 +27,8 @@ fn main() -> eframe::Result {
         "NetPulse",
         options,
         Box::new(move |cc| {
-            let (client, events, events_tx) =
-                client::spawn(PathBuf::from(socket_path.clone()));
-            let app = app::NetPulseApp::new(cc, socket_path.into(), client, events, events_tx);
+            let (client, events, events_tx) = client::spawn(socket_path.clone());
+            let app = app::NetPulseApp::new(cc, socket_path.clone(), client, events, events_tx);
             Ok(Box::new(app))
         }),
     )
