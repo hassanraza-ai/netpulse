@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the NetPulse eBPF object (nightly toolchain, bpfel-unknown-none).
 # Must be run AFTER the nightly toolchain has rust-src and llvm-tools-preview
-# and bpf-linker is installed (see docs/wiki/environment.md).
+# and bpf-linker is installed (see README.md, Install on Linux).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
