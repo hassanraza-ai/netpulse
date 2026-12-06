@@ -1,95 +1,77 @@
 # NetPulse
 
-Per-process internet monitor for Linux. See **which** process is using your
-internet, **how much**, live — plus connections, history, alerts, and control
-(kill a process, cut its connections).
+![NetPulse: collect local traffic counters, attribute them to processes, and visualize the results.](docs/assets/netpulse-workflow.svg)
 
-Built for low-end machines: the always-on collector daemon runs in a few MB
-of RSS; the GUI is a small webview that only exists while the window is open.
+**See which Linux process is using your bandwidth, live.** NetPulse pairs a background collector with a desktop dashboard for per-process and per-interface rates, historical trends, and usage alerts.
 
+[Try the synthetic demo](#try-the-demo-without-sudo) · [Install on Linux](#install-on-linux) · [How it works](#how-it-works)
+
+## What you can do
+
+- Find out whether an update, browser, or sync client is using most of your connection.
+- Compare upload and download rates by process and interface, including VPN interfaces.
+- Review hourly, daily, and monthly trends, export history to CSV, and configure quota or spike alerts.
+
+NetPulse is a local monitor for a Linux system you administer. It measures traffic volume and connection metadata; it is not a packet-payload inspector. Attribution depends on what the kernel and process table can observe.
+
+## Try the demo without sudo
+
+The synthetic collector works without eBPF privileges. You still need Rust and a Linux graphical session to launch the desktop window. Use the **same** socket path in both terminals:
+
+```sh
+# Terminal 1: use a private temporary directory and a demo-only database.
+demo_dir="$(mktemp -d)"
+printf 'Demo socket: %s\n' "$demo_dir/daemon.sock"
+cargo run -p netpulse-daemon -- --mock \
+  --socket "$demo_dir/daemon.sock" --db "$demo_dir/usage.db"
 ```
-┌────────────────────────────────────────────────────────────┐
-│  eBPF (tc egress/ingress per interface)                    │
-│      │  byte counters per flow tuple                       │
-│      ▼                                                     │
-│  netpulse-daemon (system service, CAP_BPF/PERFMON/NET_ADMIN)│
-│      │  pid attribution (procfs) · 1-min SQLite rollups     │
-│      │  alerts (quota/caps/spikes) · actions (kill/close)  │
-│      ▼  JSON-lines over /run/netpulse/daemon.sock          │
-│  netpulse-gui (Tauri 2 + Svelte 5 + uPlot, unprivileged)   │
-└────────────────────────────────────────────────────────────┘
+
+```sh
+# Terminal 2: replace the example path with the one Terminal 1 printed.
+cargo run -p netpulse-gui -- --socket=/tmp/REPLACE_ME/daemon.sock
 ```
 
-## Features
+Close the GUI, then press `Ctrl+C` in the first terminal to stop the demo collector.
 
-- **Live monitor** — per-process download/upload speeds, totals, per-interface
-  breakdown (wifi / ethernet / VPN tunnels), sortable process list.
-- **Connections** — every socket with remote address; on-demand hostname
-  resolve; **close connections** (SOCK_DESTROY) without killing the app.
-- **History** — 1-minute rollups in SQLite, hourly/daily/monthly charts,
-  90-day retention (configurable), CSV export.
-- **Alerts** — monthly quota (80/95/100 %), per-app daily caps, traffic-spike
-  detection.
-- **Actions** — kill a process (confirm dialog), pause/resume monitoring.
-- **Lightweight by design** — daemon ≈ a few MB of RSS; egui GUI opens
-  instantly and costs a fraction of a webview. Optionally add the GUI to
-  your session autostart (`scripts/install.sh` ships the desktop entry).
+## Install on Linux
 
-## Requirements
+Live collection needs Linux with eBPF support (the project targets kernel 5.8 or newer), systemd, and an OpenGL-capable desktop session. The GUI uses egui and runs as your normal user. The daemon runs separately as a service account with the kernel capabilities it needs for live collection.
 
-- Linux with a recent kernel (≥ 5.8; tested on 6.17), systemd
-- For the daemon: `CAP_BPF`, `CAP_PERFMON`, `CAP_NET_ADMIN` (granted by the
-  unit — no root daemon)
-- The GUI (egui) needs no system GUI libraries — just OpenGL, with a
-  software fallback
+```sh
+git clone https://github.com/hassanraza-ai/netpulse.git
+cd netpulse
 
-## Install from source
-
-```bash
-# toolchain (once; llvm-21 only needed for the eBPF object)
-sudo apt install -y build-essential llvm-21-dev clang
+# Example for a Debian/Ubuntu system with LLVM 21 packages available:
+sudo apt install build-essential llvm-21-dev clang
 rustup toolchain install nightly --component rust-src,llvm-tools-preview
-PATH=/usr/lib/llvm-21/bin:$PATH cargo +nightly install bpf-linker
+PATH="/usr/lib/llvm-21/bin:$PATH" cargo +nightly install bpf-linker
 
-# build (RAM-aware: cargo is capped at 2 jobs by .cargo/config.toml,
-# heavy steps run under a hard MemoryMax scope via scripts/ram-safe.sh)
-scripts/build-ebpf.sh          # eBPF object
-scripts/ram-safe.sh cargo build --release   # daemon + gui (one binary set)
-
-# install (system user, systemd service, desktop entry)
-sudo scripts/install.sh
+./scripts/build-ebpf.sh
+./scripts/ram-safe.sh cargo build --release
+sudo ./scripts/install.sh
 ```
 
-The GUI is `netpulse-gui` (egui) — it talks to the daemon over a Unix socket
-and runs entirely unprivileged. The daemon is `netpulse-daemon`, an
-always-on systemd service; closing the GUI window never stops collection.
+The installer creates and enables the collector service. Start **NetPulse** from the desktop menu, or run `netpulse-gui`. Closing the desktop window does not stop collection. If eBPF fails to initialize, the daemon logs that it fell back to synthetic data; check the service journal before relying on the readings. To inspect or stop the collector, use:
 
-## Development quickstart
-
-```bash
-cargo run -p netpulse-daemon -- --socket /tmp/netpulse-dev.sock --mock
-cargo run -p netpulse-gui -- --socket=/tmp/netpulse-dev.sock
+```sh
+systemctl status netpulse-daemon
+sudo systemctl stop netpulse-daemon
 ```
 
-`--mock` streams synthetic traffic so UI work never needs privileges.
-Debug the wire protocol with `socat - UNIX-CONNECT:/tmp/netpulse-dev.sock`
-and send `{"cmd":"subscribe"}`.
+## How it works
 
-Real eBPF attribution needs privileges:
-
-```bash
-sudo env "PATH=$PATH" cargo run -p netpulse-daemon -- --socket /tmp/netpulse-dev.sock
-```
+| Layer | Responsibility |
+| --- | --- |
+| [Collector](crates/netpulse-ebpf) | Collects byte counters on network interfaces. |
+| [Daemon](crates/netpulse-daemon) | Attributes flows to processes where possible, stores minute-level history in SQLite, and exposes updates over a local Unix socket. |
+| [Desktop](crates/netpulse-gui) | Renders the live monitor and charts using egui. No privileged GUI process is required. |
 
 ## Troubleshooting
 
-- **GUI says "Daemon not connected"** — start the daemon (`systemctl status
-  netpulse-daemon`) or point `NETPULSE_SOCKET` at the right socket.
-- **eBPF attach fails** — run the daemon privileged (the systemd unit grants
-  the caps) and make sure the object exists (`scripts/build-ebpf.sh`).
-- **Builds feel heavy** — they are capped (`.cargo/config.toml`,
-  `scripts/ram-safe.sh`); on 8 GB machines also consider `zram-tools`.
+- **Daemon not connected:** check the service status and verify that the GUI is using the expected socket (`/run/netpulse/daemon.sock` by default).
+- **Cannot attach the live collector:** verify the eBPF build output and inspect the service log. Use the synthetic demo to test the UI independently.
+- **A build is running out of memory:** use the repository’s [RAM-capped build wrapper](scripts/ram-safe.sh) in a systemd user session.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE).

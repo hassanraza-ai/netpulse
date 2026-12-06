@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-labelledby="title desc">
+<title id="title">NetPulse</title>
+<desc id="desc">See what is using bandwidth on your Linux machine. COLLECT. ATTRIBUTE. VISUALIZE.</desc>
+<rect width="1000" height="300" rx="20" fill="#0f192b"/>
+<path d="M48 194H952" stroke="#a0d8ff" stroke-opacity=".22"/>
+<g font-family="system-ui, sans-serif">
+<text x="48" y="57" fill="#a0d8ff" font-size="14" font-weight="700" letter-spacing="2.6">PER-PROCESS NETWORK MONITOR</text>
+<text x="45" y="126" fill="#fffdf8" font-size="66" font-weight="750" letter-spacing="-2.8">NetPulse</text>
+<text x="48" y="163" fill="#e1e3e3" font-size="20">See what is using bandwidth on your Linux machine.</text>
+<rect x="48" y="222" width="276" height="44" rx="9" fill="#182842" stroke="#a0d8ff" stroke-opacity=".28"/><text x="66" y="249" fill="#a0d8ff" font-size="13" font-weight="700" letter-spacing="1.1">01</text><text x="100" y="249" fill="#f4f2ef" font-size="13" letter-spacing=".8">COLLECT</text><rect x="350" y="222" width="276" height="44" rx="9" fill="#182842" stroke="#a0d8ff" stroke-opacity=".28"/><text x="368" y="249" fill="#a0d8ff" font-size="13" font-weight="700" letter-spacing="1.1">02</text><text x="402" y="249" fill="#f4f2ef" font-size="13" letter-spacing=".8">ATTRIBUTE</text><rect x="652" y="222" width="276" height="44" rx="9" fill="#182842" stroke="#a0d8ff" stroke-opacity=".28"/><text x="670" y="249" fill="#a0d8ff" font-size="13" font-weight="700" letter-spacing="1.1">03</text><text x="704" y="249" fill="#f4f2ef" font-size="13" letter-spacing=".8">VISUALIZE</text>
+</g>
+<g transform="translate(818 108)"><path d="M-99 11H-64L-47-30-22 45 6-45 27 13H48L64-11 76 11H100" fill="none" stroke="#a0d8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-99 51H100M-99-51H100" stroke="#a0d8ff" opacity=".26" stroke-dasharray="4 7"/></g>
+</svg>
