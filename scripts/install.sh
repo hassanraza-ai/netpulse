@@ -11,7 +11,7 @@ if [[ $EUID -ne 0 ]]; then
     exit 1
 fi
 for bin in "$RELEASE/netpulse-daemon" "$RELEASE/netpulse-gui"; do
-    [[ -f "$bin" ]] || { echo "missing $bin — build first: cargo build --release (and npx tauri build for the GUI)"; exit 1; }
+    [[ -f "$bin" ]] || { echo "missing $bin — build first: ./scripts/ram-safe.sh cargo build --release"; exit 1; }
 done
 
 echo "==> creating netpulse system user"
