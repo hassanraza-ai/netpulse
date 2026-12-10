@@ -75,3 +75,7 @@ sudo systemctl stop netpulse-daemon
 ## License
 
 [MIT](LICENSE).
+
+## Project status
+
+See the [workflow and Kanban snapshot](docs/project-board.md) for work available on main, in review, and suggested next.
