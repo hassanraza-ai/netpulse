@@ -74,4 +74,4 @@ sudo systemctl stop netpulse-daemon
 
 ## License
 
-[MIT](LICENSE).
+MIT + NO CLAUDE License (MITNC-1.0) ([LicenseRef-MITNC-1.0](LICENSE)).
