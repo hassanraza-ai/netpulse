@@ -3,7 +3,7 @@ name = "netpulse-gui"
 description = "NetPulse GUI (egui): unprivileged client of the daemon"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 authors.workspace = true
 
 [dependencies]

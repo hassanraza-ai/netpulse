@@ -3,7 +3,7 @@ name = "netpulse-daemon"
 description = "NetPulse privileged collector daemon: eBPF sampling, rollups, UDS API"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 authors.workspace = true
 
 [dependencies]
